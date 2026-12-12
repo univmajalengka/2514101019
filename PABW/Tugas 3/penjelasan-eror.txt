@@ -1,0 +1,176 @@
+DOKUMENTASI DETEKSI DAN PERBAIKAN ERROR
+TUGAS PROYEK PENGEMBANGAN APLIKASI BERBASIS WEB
+------------------------------------------------------------------
+
+Nama Mahasiswa : Adam Wahyudin
+NPM            : 2514101019
+Mata Kuliah    : Pengembangan Aplikasi Berbasis Web
+Semester       : 3
+
+------------------------------------------------------------------
+
+1. ERROR SYNTAX (PHP CLOSING TAG DI AWAL FILE)
+------------------------------------------------------------------
+File           : koneksi.php
+Baris (Est)    : 1
+Kode Awal      : ?>
+                 <?php
+Pesan Error    : Warning: Cannot modify header information - headers already sent (saat proses redirect header() dijalankan)
+Jenis Error    : Syntax / Output Buffering Error
+Penyebab       : Terdapat tag penutup PHP (?>) sebelum tag pembuka (<?php), sehingga karakter spasi/baris baru ikut terkirim sebagai output HTTP lebih awal.
+Perbaikan      : Menghapus tag penutup ?> di baris pertama dan langsung memulai file dengan <?php.
+Kode Baru      : <?php
+
+
+2. ERROR RUNTIME (DATABASE CONNECTION PASSWORD)
+------------------------------------------------------------------
+File           : koneksi.php
+Baris (Est)    : 5
+Kode Awal      : $password = "12345";
+Pesan Error    : Warning: mysqli_connect(): (HY000/1045): Access denied for user 'root'@'localhost' (using password: YES)
+Jenis Error    : Runtime Error
+Penyebab       : Password database di-hardcode menjadi "12345". Pada konfigurasi default XAMPP/Laragon lokal, password user root umumnya kosong.
+Perbaikan      : Menyesuaikan password dengan konfigurasi server database lokal (dikosongkan).
+Kode Baru      : $password = "";
+
+
+3. ERROR LOGIC (PENEMPATAN FUNGSI DIE DI LUAR BLOK IF)
+------------------------------------------------------------------
+File           : koneksi.php
+Baris (Est)    : 9-11
+Kode Awal      : if(!$db){
+                 }
+                 die("Gagal terhubung dengan database: ". mysqli_connect_error());
+Pesan Error    : Gagal terhubung dengan database: (script selalu berhenti meskipun koneksi sukses)
+Jenis Error    : Logic Error
+Penyebab       : Blok percabangan if(!$db) dibiarkan kosong dan perintah die() diletakkan di luar kurung kurawal, sehingga die() selalu dieksekusi dalam kondisi apa pun.
+Perbaikan      : Memindahkan perintah die() ke dalam blok kurung kurawal if(!$db).
+Kode Baru      : if (!$db) {
+                     die("Gagal terhubung dengan database: " . mysqli_connect_error());
+                 }
+
+
+4. ERROR SYNTAX (VARIABLE DEFINITION TANPA TANDA DOLLAR)
+------------------------------------------------------------------
+File           : proses-pendaftaran-2.php
+Baris (Est)    : 11
+Kode Awal      : sekolah = $_POST['sekolah_asal'];
+Pesan Error    : Parse error: syntax error, unexpected '=' (atau Undefined constant 'sekolah')
+Jenis Error    : Syntax Error
+Penyebab       : Variabel didefinisikan tanpa menggunakan tanda dollar ($) di depannya sesuai aturan sintaks PHP.
+Perbaikan      : Menambahkan tanda dollar ($) sebelum nama variabel sekolah.
+Kode Baru      : $sekolah = $_POST['sekolah_asal'];
+
+
+5. ERROR LOGIC (STRUKTUR PERCABANGAN IF-ELSE & REDIRECT KOSONG)
+------------------------------------------------------------------
+File           : proses-pendaftaran-2.php
+Baris (Est)    : 18-29
+Kode Awal      : if($query) {
+                 } else {
+                 }
+                 header('Location: index.php?status=sukses');
+                 header('Location: index.php?status=gagal');
+                 } else {
+                 }
+                 die("Akses dilarang...");
+Pesan Error    : Redirect selalu mengarah ke status=gagal dan blok else luar tidak berfungsi semestinya
+Jenis Error    : Logic Error
+Penyebab       : Kedua perintah header('Location: ...') diletakkan di luar blok if($query) / else sehingga dieksekusi berurutan, dan die("Akses dilarang...") berada di luar blok else utama.
+Perbaikan      : Memasukkan masing-masing header() dan exit ke dalam blok if($query) dan else, serta meletakkan die("Akses dilarang...") di dalam blok else dari if(isset($_POST['daftar'])).
+Kode Baru      : if ($query) {
+                     header('Location: index.php?status=sukses');
+                     exit;
+                 } else {
+                     header('Location: index.php?status=gagal');
+                     exit;
+                 }
+                 } else {
+                     die("Akses dilarang...");
+                 }
+
+
+6. ERROR RUNTIME (UNDEFINED ARRAY KEY PADA RADIO BUTTON)
+------------------------------------------------------------------
+File           : proses-pendaftaran-2.php
+Baris (Est)    : 9
+Kode Awal      : $jk = $_POST['jenis_kelamin'];
+Pesan Error    : Warning: Undefined array key "jenis_kelamin"
+Jenis Error    : Runtime Error
+Penyebab       : Input bertipe radio button tidak mengirimkan key 'jenis_kelamin' ke array $_POST apabila pengguna menekan tombol submit tanpa memilih salah satu opsi.
+Perbaikan      : Menambahkan pengecekan isset() sebelum mengambil nilai $_POST['jenis_kelamin'] dan menambahkan atribut required pada input HTML.
+Kode Baru      : $jk = isset($_POST['jenis_kelamin']) ? $_POST['jenis_kelamin'] : '';
+
+
+7. SECURITY VULNERABILITY (SQL INJECTION)
+------------------------------------------------------------------
+File           : proses-pendaftaran-2.php
+Baris (Est)    : 14-15
+Kode Awal      : $sql = "INSERT INTO calon_siswa (nama, alamat, jenis_kelamin, agama, sekolah_asal) VALUE ('$nama', '$alamat', '$jk', '$agama', '$sekolah')";
+                 $query = mysqli_query($db, $sql);
+Pesan Error    : Tidak memunculkan pesan error langsung, namun rentan manipulasi query SQL atau error sintaks jika input mengandung tanda kutip (')
+Jenis Error    : Security Flaw / Poor Practice
+Penyebab       : Menggunakan interpolasi variabel langsung ke dalam string query SQL tanpa sanitasi atau parameter binding, sehingga membuka celah serangan SQL Injection.
+Perbaikan      : Mengimplementasikan Prepared Statements sesuai prinsip Guidelines dan Best Practices menggunakan mysqli_prepare(), mysqli_stmt_bind_param(), dan mysqli_stmt_execute().
+Kode Baru      : $stmt = mysqli_prepare($db, "INSERT INTO calon_siswa (nama, alamat, jenis_kelamin, agama, sekolah_asal) VALUES (?, ?, ?, ?, ?)");
+                 mysqli_stmt_bind_param($stmt, "sssss", $nama, $alamat, $jk, $agama, $sekolah);
+                 $query = mysqli_stmt_execute($stmt);
+
+
+8. ERROR SYNTAX (HTML DOCTYPE, TAG TITLE, DAN STRUKTUR FORM)
+------------------------------------------------------------------
+File           : Form-daftar.php
+Baris (Est)    : 1-6 dan 39-40
+Kode Awal      : <DOCTYPE >
+                 <html>
+                 <head>
+                 </head>
+                 <body>
+                 <title>Formulir Pendaftaran Siswa Baru | SMK Coding</title>
+                 ...
+                 </form>
+                 </fieldset>
+Pesan Error    : Browser merender halaman dalam Quirks Mode dan struktur DOM HTML tidak valid
+Jenis Error    : Syntax Error (Markup)
+Penyebab       : Deklarasi DOCTYPE tidak lengkap (<DOCTYPE >), tag <title> diletakkan di dalam <body> bukan di <head>, serta tag penutup </form> mendahului </fieldset>.
+Perbaikan      : Mengubah deklarasi menjadi <!DOCTYPE html>, memindahkan <title> ke dalam <head>, dan merapikan urutan tag penutup </fieldset> sebelum </form>.
+Kode Baru      : <!DOCTYPE html>
+                 <html>
+                 <head>
+                     <title>Formulir Pendaftaran Siswa Baru | SMK Coding</title>
+                 </head>
+                 ...
+                 </fieldset>
+                 </form>
+
+
+9. ERROR SYNTAX (SQL CREATE TABLE & PENAMAAN KOLOM)
+------------------------------------------------------------------
+File           : calon_siswa.sql
+Baris (Est)    : 1-13
+Kode Awal      : CREATE TABLE  calon siswa
+                 (
+                 id INT (11) NOT NULL AUTO INCREMENT,
+                 `nama VARCHAR (64) NOT NULL,
+                 ...
+                 `sekolah asal` VARCHAR(64) NOT NULL,
+                 PRIMARY KEY (`id`)
+                 )
+                 COLLATE='latinl swedish_ci'
+                 ENGINE InnoDB
+                 AUTO INCREMENT = 13;
+Pesan Error    : #1064 - You have an error in your SQL syntax
+Jenis Error    : Syntax Error (SQL)
+Penyebab       : Nama tabel memakai spasi tanpa backtick, AUTO_INCREMENT ditulis tanpa underscore, kolom `nama kehilangan backtick penutup, kolom `sekolah asal` memakai spasi (tidak cocok dengan kolom sekolah_asal di PHP), salah ketik 'latinl swedish_ci', serta ENGINE tanpa tanda '='.
+Perbaikan      : Memperbaiki seluruh penulisan sintaks SQL dan menyamakan nama tabel (`calon_siswa`) serta kolom (`sekolah_asal`) dengan query di PHP.
+Kode Baru      : CREATE TABLE `calon_siswa` (
+                     `id` INT(11) NOT NULL AUTO_INCREMENT,
+                     `nama` VARCHAR(64) NOT NULL,
+                     `alamat` VARCHAR(255) NOT NULL,
+                     `jenis_kelamin` VARCHAR(16) NOT NULL,
+                     `agama` VARCHAR(16) NOT NULL,
+                     `sekolah_asal` VARCHAR(64) NOT NULL,
+                     PRIMARY KEY (`id`)
+                 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci AUTO_INCREMENT=13;
+
+------------------------------------------------------------------
