@@ -1,0 +1,35 @@
+/* Halaman pesan & admin: warna dan bentuk mengikuti beranda (variabel dari style.css) */
+body{display:flex;flex-direction:column;min-height:100vh}
+.judul-halaman{background:linear-gradient(180deg,rgba(27,67,50,.6),rgba(13,27,42,.8)),url('../images/wpl.jpeg') center/cover;color:var(--white);text-align:center;padding:60px 20px}
+.judul-halaman h1{font-size:2.3rem;font-weight:800;text-shadow:0 4px 12px rgba(0,0,0,.8)}
+.isi{width:100%;max-width:1100px;margin:auto;padding:40px 16px;flex:1}
+.nav-menu a.aktif{color:var(--primary-light)}
+form:not(.hapus){display:grid;gap:16px;max-width:520px;margin:0 auto;background:var(--white);padding:28px;border-radius:14px;box-shadow:var(--shadow)}
+label{display:grid;gap:6px;font-weight:600;font-size:.9rem}
+input,select{width:100%;padding:11px 12px;border:1px solid #ccd5d0;border-radius:8px;font-size:1rem;background:var(--white)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button,.edit{background:var(--gold);color:var(--text-dark);border:0;border-radius:30px;padding:12px 28px;font-weight:600;cursor:pointer;text-decoration:none;transition:var(--transition)}
+button:hover,.edit:hover{background:#e0a100}
+button:disabled{opacity:.6;cursor:wait}
+.stepper{display:flex;gap:8px}.stepper input{text-align:center}
+#total{font-size:1.6rem;color:var(--primary)}
+.ok,.err{max-width:520px;margin:0 auto 16px;padding:12px 16px;border-radius:8px;background:var(--accent)}
+.err{background:#fff3cd}
+.ringkas{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.ringkas div{background:var(--white);padding:18px;border-radius:14px;border-top:5px solid var(--primary);box-shadow:var(--shadow);color:var(--text-muted)}
+.ringkas b{display:block;font-size:1.6rem;color:var(--primary)}
+.alat{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.alat input{flex:1;min-width:200px;width:auto}.alat select{width:auto}
+.tabel{overflow-x:auto;background:var(--white);border-radius:14px;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 14px;text-align:left;white-space:nowrap;border-bottom:1px solid #e3e9e5}
+th{background:var(--primary);color:var(--white)}
+tbody tr:hover{background:var(--accent)}
+.status{padding:4px 12px;border-radius:30px;font-size:.8rem;font-weight:700}
+.Menunggu{background:#fff0c2}.Lunas{background:var(--accent)}.Batal{background:#f8d4d4}
+.edit,.hapus button{display:inline-block;padding:6px 14px;font-size:.82rem}
+.hapus{display:inline;margin-left:8px}
+.hapus button,dialog .ya{background:#b02a2a;color:var(--white)}
+.hapus button:hover,dialog .ya:hover{background:#8f2020}
+dialog{margin:auto;border:0;border-radius:14px;padding:24px;max-width:340px;text-align:center;box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(13,27,42,.6)}
+dialog div{display:flex;gap:10px;justify-content:center;margin-top:16px}
